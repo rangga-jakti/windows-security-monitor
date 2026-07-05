@@ -66,7 +66,7 @@ Buat nge-trigger alert pas demo (misal buat portfolio/interview):
 - **Service alert**: install/stop service apapun (`net stop "Service Name"` di CMD admin)
 - **Login alert**: coba login pakai password salah di akun Windows lo (lock screen → Win+L)
 
-## Pengembangan Lanjutan (opsional, buat portfolio makin kuat)
+## Pengembangan Lanjutan
 
 - Tambah output ke format JSON/CSV biar bisa diimport ke SIEM (Splunk/ELK)
 - Tambah whitelist (proses/file yang dikecualikan biar gak false-positive)
