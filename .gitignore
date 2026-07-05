@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.pyo
+security_monitor.log
+security_alerts.json
+security_alerts.csv
