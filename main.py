@@ -1,19 +1,12 @@
 """
-Windows Security Monitoring Tool
-==================================
-Entry point utama. Menjalankan 7 modul monitor secara paralel:
-  - Process Monitor   : proses mencurigakan
-  - Login Monitor     : failed login / brute force
-  - Service Monitor   : perubahan service
-  - File Monitor      : perubahan file di folder yang dipantau
-  - Network Monitor   : koneksi internet baru
-  - Registry Monitor  : perubahan registry key penting
-  - USB Monitor       : USB/flashdisk dicolokin/dicabut
-  - Startup Monitor   : program baru di startup folder
+Windows Security Monitoring Tool v3.0
+======================================
+8 monitor paralel + Dashboard Web + Notifier + Exporter
 
 Cara pakai:
     python main.py
 
+Buka dashboard di browser: http://localhost:5000
 Jalankan sebagai Administrator untuk fungsi penuh.
 """
 
@@ -37,6 +30,8 @@ try:
 except ImportError:
     LOGIN_MONITOR_AVAILABLE = False
 
+import config
+
 
 def is_admin():
     try:
@@ -47,11 +42,22 @@ def is_admin():
 
 BANNER = r"""
 ==================================================
-   Windows Security Monitoring Tool  v2.0
+   Windows Security Monitoring Tool  v3.0
    Process | Login | Service | File
    Network | Registry | USB | Startup
+   + Dashboard | Notifier | Exporter
 ==================================================
 """
+
+
+def start_dashboard():
+    try:
+        from dashboard import run_dashboard
+        t = threading.Thread(target=run_dashboard, daemon=True, name="Dashboard")
+        t.start()
+        info(f"[Dashboard] Buka di browser: http://localhost:{config.DASHBOARD_PORT}")
+    except Exception as e:
+        info(f"[Dashboard] Tidak bisa start: {e} (install flask: pip install flask)")
 
 
 def main():
@@ -63,6 +69,10 @@ def main():
     if not is_admin():
         print("[!] PERINGATAN: Tidak dijalankan sebagai Administrator.")
         print("    Login Monitor mungkin gagal akses Security Event Log.\n")
+
+    # Start dashboard dulu sebelum monitor
+    if getattr(config, "DASHBOARD_ENABLED", False):
+        start_dashboard()
 
     monitors = [
         ("ProcessMonitor",  process_monitor.run),

@@ -1,0 +1,17 @@
+timestamp,category,title,Service,Display Name,Old Status,New Status
+2026-07-05 22:40:01,Service,Service Status Changed,gpsvc,Group Policy Client,running,stopped
+2026-07-05 22:41:48,Service,Service Status Changed,ClipSVC,Client License Service (ClipSVC),stopped,running
+2026-07-05 22:41:48,Service,Service Status Changed,WdiSystemHost,Diagnostic System Host,stopped,running
+2026-07-05 22:42:19,Service,Service Status Changed,wlidsvc,Microsoft Account Sign-in Assistant,stopped,running
+2026-07-05 22:42:22,Login,Failed Login Attempt,SMART PC,127.0.0.1
+2026-07-05 22:42:22,Login,Failed Login Attempt,SMART PC,127.0.0.1
+2026-07-05 22:42:22,Login,Multiple Failed Login Attempts (possible brute force),SMART PC,127.0.0.1,3,60
+2026-07-05 22:42:34,Service,Service Status Changed,NetSetupSvc,Network Setup Service,stopped,running
+2026-07-05 22:42:34,Service,Service Status Changed,WerSvc,Windows Error Reporting Service,stopped,running
+2026-07-05 22:43:05,Service,Service Status Changed,DsSvc,Data Sharing Service,stopped,running
+2026-07-05 22:43:05,Service,Service Status Changed,CaptureService_11f012,CaptureService_11f012,stopped,running
+2026-07-05 22:43:36,Service,Service Status Changed,NetSetupSvc,Network Setup Service,running,stopped
+2026-07-05 22:44:26,File,New File Detected,D:\CC\security_alerts.csv
+2026-07-05 22:44:26,File,New File Detected,D:\CC\security_alerts.json
+2026-07-05 22:44:37,Service,Service Status Changed,WerSvc,Windows Error Reporting Service,running,stopped
+2026-07-05 22:45:08,Service,Service Status Changed,gpsvc,Group Policy Client,stopped,running

@@ -1,0 +1,16 @@
+{"timestamp": "2026-07-05 22:40:01", "category": "Service", "title": "Service Status Changed", "details": {"Service": "gpsvc", "Display Name": "Group Policy Client", "Old Status": "running", "New Status": "stopped"}}
+{"timestamp": "2026-07-05 22:41:48", "category": "Service", "title": "Service Status Changed", "details": {"Service": "ClipSVC", "Display Name": "Client License Service (ClipSVC)", "Old Status": "stopped", "New Status": "running"}}
+{"timestamp": "2026-07-05 22:41:48", "category": "Service", "title": "Service Status Changed", "details": {"Service": "WdiSystemHost", "Display Name": "Diagnostic System Host", "Old Status": "stopped", "New Status": "running"}}
+{"timestamp": "2026-07-05 22:42:19", "category": "Service", "title": "Service Status Changed", "details": {"Service": "wlidsvc", "Display Name": "Microsoft Account Sign-in Assistant", "Old Status": "stopped", "New Status": "running"}}
+{"timestamp": "2026-07-05 22:42:22", "category": "Login", "title": "Failed Login Attempt", "details": {"Username": "SMART PC", "Source IP": "127.0.0.1"}}
+{"timestamp": "2026-07-05 22:42:22", "category": "Login", "title": "Failed Login Attempt", "details": {"Username": "SMART PC", "Source IP": "127.0.0.1"}}
+{"timestamp": "2026-07-05 22:42:22", "category": "Login", "title": "Multiple Failed Login Attempts (possible brute force)", "details": {"Username": "SMART PC", "Source IP": "127.0.0.1", "Attempts in window": 3, "Window (s)": 60}}
+{"timestamp": "2026-07-05 22:42:34", "category": "Service", "title": "Service Status Changed", "details": {"Service": "NetSetupSvc", "Display Name": "Network Setup Service", "Old Status": "stopped", "New Status": "running"}}
+{"timestamp": "2026-07-05 22:42:34", "category": "Service", "title": "Service Status Changed", "details": {"Service": "WerSvc", "Display Name": "Windows Error Reporting Service", "Old Status": "stopped", "New Status": "running"}}
+{"timestamp": "2026-07-05 22:43:05", "category": "Service", "title": "Service Status Changed", "details": {"Service": "DsSvc", "Display Name": "Data Sharing Service", "Old Status": "stopped", "New Status": "running"}}
+{"timestamp": "2026-07-05 22:43:05", "category": "Service", "title": "Service Status Changed", "details": {"Service": "CaptureService_11f012", "Display Name": "CaptureService_11f012", "Old Status": "stopped", "New Status": "running"}}
+{"timestamp": "2026-07-05 22:43:36", "category": "Service", "title": "Service Status Changed", "details": {"Service": "NetSetupSvc", "Display Name": "Network Setup Service", "Old Status": "running", "New Status": "stopped"}}
+{"timestamp": "2026-07-05 22:44:26", "category": "File", "title": "New File Detected", "details": {"Path": "D:\\CC\\security_alerts.csv"}}
+{"timestamp": "2026-07-05 22:44:26", "category": "File", "title": "New File Detected", "details": {"Path": "D:\\CC\\security_alerts.json"}}
+{"timestamp": "2026-07-05 22:44:37", "category": "Service", "title": "Service Status Changed", "details": {"Service": "WerSvc", "Display Name": "Windows Error Reporting Service", "Old Status": "running", "New Status": "stopped"}}
+{"timestamp": "2026-07-05 22:45:08", "category": "Service", "title": "Service Status Changed", "details": {"Service": "gpsvc", "Display Name": "Group Policy Client", "Old Status": "stopped", "New Status": "running"}}
