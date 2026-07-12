@@ -1,15 +1,10 @@
 """
-Modul logging & alert formatter terpusat.
-Semua modul monitor pakai ini — output ke console, log file,
-dashboard web, notifier (Telegram/Discord), dan exporter (JSON/CSV).
+Alert Formatter & Dispatcher dengan MITRE ATT&CK Enrichment
 """
-
 import logging
 from datetime import datetime
-
 import config
-
-
+from enricher import enrich, SEVERITY_LABEL
 def setup_logger():
     logger = logging.getLogger("security_monitor")
     logger.setLevel(logging.INFO)
@@ -23,69 +18,83 @@ def setup_logger():
     logger.addHandler(file_handler)
     logger.addHandler(console_handler)
     return logger
-
-
 logger = setup_logger()
-
-# Import opsional — jangan crash kalau flask belum install
 try:
     from dashboard import push_alert as _push_dashboard
     _dashboard_available = True
 except Exception:
     _dashboard_available = False
-
 try:
     from notifier import notify as _notify
     _notifier_available = True
 except Exception:
     _notifier_available = False
-
 try:
     from exporter import export as _export
     _exporter_available = True
 except Exception:
     _exporter_available = False
-
-
 def alert(category: str, title: str, details: dict):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-
-    # ── Console output ────────────────────────────────────────────
-    lines = ["", "[ALERT]", f"{category} - {title}"]
+    enrichment = enrich(category, title)
+    sep = "=" * 50
+    lines = ["", sep, "[ALERT]"]
+    if enrichment:
+        sev_label = SEVERITY_LABEL.get(enrichment["severity"], "[ UNKNOWN ]")
+        lines.append(f"Severity  : {sev_label}")
+        lines.append(f"MITRE     : {enrichment['mitre']}")
+    lines.append(f"Category  : {category}")
+    lines.append(f"Title     : {title}")
+    lines.append(f"Time      : {timestamp}")
+    lines.append("")
+    if enrichment:
+        lines.append("Reason:")
+        lines.append(f"  {enrichment['reason']}")
+        lines.append("")
+    lines.append("Evidence:")
     for key, value in details.items():
-        lines.append(f"{key}: {value}")
-    lines.append(f"Time: {timestamp}")
-    lines.append("-" * 40)
+        lines.append(f"  - {key:<20}: {value}")
+    if enrichment:
+        lines.append("")
+        lines.append("Recommended Investigation:")
+        for i, step in enumerate(enrichment["investigation"], 1):
+            lines.append(f"  {i}. {step}")
+    lines.append(sep)
     print("\n".join(lines))
-
-    # ── File log ──────────────────────────────────────────────────
+    severity_str = enrichment["severity"] if enrichment else "Info"
+    mitre_str = enrichment["mitre"] if enrichment else "-"
     logger.info(
-        f"ALERT | {category} | {title} | "
+        f"ALERT | {severity_str} | {category} | {title} | MITRE={mitre_str} | "
         + " | ".join(f"{k}={v}" for k, v in details.items())
     )
-
-    # ── Dashboard ─────────────────────────────────────────────────
     if _dashboard_available and getattr(config, "DASHBOARD_ENABLED", False):
         try:
-            _push_dashboard(category, title, details, timestamp)
+            enriched_details = dict(details)
+            if enrichment:
+                enriched_details["__severity"] = enrichment["severity"]
+                enriched_details["__mitre"] = enrichment["mitre"]
+            _push_dashboard(category, title, enriched_details, timestamp)
         except Exception:
             pass
-
-    # ── Notifier (Telegram/Discord) ───────────────────────────────
     notify_cats = getattr(config, "NOTIFY_CATEGORIES", set())
     if _notifier_available and (not notify_cats or category in notify_cats):
         try:
-            _notify(category, title, details)
+            notif_details = dict(details)
+            if enrichment:
+                notif_details["Severity"] = enrichment["severity"]
+                notif_details["MITRE"] = enrichment["mitre"]
+                notif_details["Reason"] = enrichment["reason"][:120] + "..."
+            _notify(category, title, notif_details)
         except Exception:
             pass
-
-    # ── Exporter (JSON/CSV) ───────────────────────────────────────
     if _exporter_available:
         try:
-            _export(category, title, details)
+            export_details = dict(details)
+            if enrichment:
+                export_details["severity"] = enrichment["severity"]
+                export_details["mitre"] = enrichment["mitre"]
+            _export(category, title, export_details)
         except Exception:
             pass
-
-
 def info(message: str):
     logger.info(message)
