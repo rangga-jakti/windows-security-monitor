@@ -6,3 +6,5 @@ security_alerts.json
 security_alerts.csv
 
 config.py
+.pytest_cache/
+.venv/
