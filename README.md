@@ -1,6 +1,6 @@
 # Windows Security Monitoring Tool
 
-A native Windows security monitoring platform built entirely in Python. It provides real-time visibility into system activity through eight monitoring modules, enriched security alerts, and multiple notification channels—without requiring virtual machines or external security software.
+A native Windows security monitoring platform built entirely in Python. It provides real-time visibility into system activity through eight monitoring modules, enriched security alerts, and multiple notification channels-without requiring virtual machines or external security software.
 
 ## Overview
 
@@ -217,4 +217,26 @@ Building this project provided hands-on experience with:
 
 ## License
 
-This project is intended for educational purposes, security research, and defensive monitoring on Windows systems.
+MIT. See [LICENSE](LICENSE). Intended for educational purposes, security research, and defensive monitoring on Windows systems.
+
+
+## Setup
+
+```powershell
+git clone https://github.com/rangga-jakti/windows-security-monitor
+cd windows-security-monitor
+pip install -r requirements.txt
+Copy-Item config.example.py config.py
+python main.py
+```
+
+Run as Administrator for full access to the Windows Security Event Log.
+`config.py` is gitignored on purpose, so notification tokens stay local.
+Never commit a filled-in config.
+
+## Tests
+
+```powershell
+pip install pytest
+pytest -q
+```
