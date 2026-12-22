@@ -19,13 +19,17 @@ import threading
 from datetime import datetime
 from flask import Flask, Response, render_template_string, jsonify, send_file
 
-import config
+import settings as config
 
 app = Flask(__name__)
-app.secret_key = "wsmt-dashboard-2026"
+# No sessions are used, but Flask wants a key. Take it from the
+# environment or generate a fresh one per run, never hardcode it.
+app.secret_key = os.environ.get("WSM_DASHBOARD_SECRET") or os.urandom(32)
 
-# Queue buat SSE — semua alert masuk sini dari alerts.py
-_alert_queue = queue.Queue(maxsize=1000)
+# One queue per connected browser. A single shared queue would make
+# open tabs steal each other's events.
+_subscribers = set()
+_subscribers_lock = threading.Lock()
 _alert_history = []          # simpan semua alert di memory
 _alert_history_lock = threading.Lock()
 MAX_HISTORY = 500            # max alert di memory
@@ -48,10 +52,13 @@ def push_alert(category, title, details, timestamp=None):
         if len(_alert_history) > MAX_HISTORY:
             _alert_history.pop(0)
 
-    try:
-        _alert_queue.put_nowait(record)
-    except queue.Full:
-        pass
+    with _subscribers_lock:
+        subscribers = list(_subscribers)
+    for subscriber in subscribers:
+        try:
+            subscriber.put_nowait(record)
+        except queue.Full:
+            pass
 
 
 HTML_TEMPLATE = """
@@ -180,17 +187,23 @@ function setFilter(cat) {
   renderFeed();
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
 function renderFeed() {
   const feed = document.getElementById('alertFeed');
   const filtered = activeFilter === 'ALL' ? allAlerts : allAlerts.filter(a => a.category === activeFilter);
   feed.innerHTML = filtered.slice().reverse().map(a => `
-    <div class="alert-item ${a.category}">
+    <div class="alert-item ${escapeHtml(a.category)}">
       <div class="alert-header">
-        <span class="badge">${a.category}</span>
-        <span class="alert-time">${a.timestamp}</span>
+        <span class="badge">${escapeHtml(a.category)}</span>
+        <span class="alert-time">${escapeHtml(a.timestamp)}</span>
       </div>
-      <div class="alert-title">${a.title}</div>
-      <div class="alert-details">${Object.entries(a.details).map(([k,v])=>`${k}: ${v}`).join(' | ')}</div>
+      <div class="alert-title">${escapeHtml(a.title)}</div>
+      <div class="alert-details">${Object.entries(a.details).map(([k,v])=>`${escapeHtml(k)}: ${escapeHtml(v)}`).join(' | ')}</div>
     </div>
   `).join('');
 }
@@ -242,18 +255,21 @@ def index():
 
 @app.route("/stream")
 def stream():
-    """Server-Sent Events endpoint — kirim alert real-time ke browser."""
+    """Server-Sent Events endpoint: kirim alert real-time ke browser."""
     def generate():
-        # kasih semua history dulu waktu browser baru connect
-        with _alert_history_lock:
-            pass  # history sudah di-load via /api/history
-
-        while True:
-            try:
-                record = _alert_queue.get(timeout=30)
-                yield f"data: {json.dumps(record)}\n\n"
-            except queue.Empty:
-                yield ": keepalive\n\n"
+        subscriber = queue.Queue(maxsize=1000)
+        with _subscribers_lock:
+            _subscribers.add(subscriber)
+        try:
+            while True:
+                try:
+                    record = subscriber.get(timeout=30)
+                    yield f"data: {json.dumps(record)}\n\n"
+                except queue.Empty:
+                    yield ": keepalive\n\n"
+        finally:
+            with _subscribers_lock:
+                _subscribers.discard(subscriber)
 
     return Response(generate(), mimetype="text/event-stream",
                     headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -286,4 +302,4 @@ def run_dashboard():
     import logging
     log = logging.getLogger("werkzeug")
     log.setLevel(logging.ERROR)  # suppress Flask access log
-    app.run(host="0.0.0.0", port=config.DASHBOARD_PORT, threaded=True)
+    app.run(host=config.DASHBOARD_HOST, port=config.DASHBOARD_PORT, threaded=True)

@@ -8,7 +8,7 @@ import os
 import time
 import hashlib
 
-import config
+import settings as config
 from alerts import alert, info
 
 
@@ -37,11 +37,10 @@ def scan_folder(folder):
 
     for root, _, files in os.walk(folder):
         for filename in files:
-            filepath = os.path.join(root, filename)
-            file_hash = hash_file(filepath)
-            filename = os.path.basename(filepath)
             if filename in getattr(config, "EXCLUDED_FILES", set()):
                 continue
+            filepath = os.path.join(root, filename)
+            file_hash = hash_file(filepath)
             if file_hash:
                 snapshot[filepath] = file_hash
     return snapshot

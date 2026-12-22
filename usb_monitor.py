@@ -8,7 +8,7 @@ import time
 import string
 import os
 
-import config
+import settings as config
 from alerts import alert, info
 
 

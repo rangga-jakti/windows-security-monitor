@@ -1,7 +1,7 @@
 """
 Email Notifier
 Kirim alert via email (Gmail SMTP) dengan format HTML yang rapi.
-Butuh Gmail App Password — bukan password biasa.
+Butuh Gmail App Password - bukan password biasa.
 
 Setup:
 1. Aktifkan 2-Step Verification di Google Account
@@ -10,13 +10,14 @@ Setup:
 4. Isi GMAIL_ADDRESS dan GMAIL_APP_PASSWORD di config.py
 """
 
+import html as html_lib
 import smtplib
 import threading
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
-import config
+import settings as config
 
 
 SEVERITY_COLORS = {
@@ -45,14 +46,14 @@ def _build_html(category, title, details, enrichment=None):
     emoji = SEVERITY_EMOJI.get(severity, "⚪")
 
     evidence_rows = "".join(
-        f"<tr><td style='padding:6px 12px;color:#8b949e;font-weight:600;white-space:nowrap'>{k}</td>"
-        f"<td style='padding:6px 12px;color:#e6edf3'>{v}</td></tr>"
+        f"<tr><td style='padding:6px 12px;color:#8b949e;font-weight:600;white-space:nowrap'>{html_lib.escape(str(k))}</td>"
+        f"<td style='padding:6px 12px;color:#e6edf3'>{html_lib.escape(str(v))}</td></tr>"
         for k, v in details.items()
         if not str(k).startswith("__")
     )
 
     investigation_items = "".join(
-        f"<li style='margin-bottom:8px;color:#c9d1d9'>{step}</li>"
+        f"<li style='margin-bottom:8px;color:#c9d1d9'>{html_lib.escape(str(step))}</li>"
         for step in investigation
     )
 
@@ -67,8 +68,8 @@ def _build_html(category, title, details, enrichment=None):
     <div style='background:{color};padding:16px 24px;display:flex;align-items:center'>
       <span style='font-size:1.5rem;margin-right:12px'>{emoji}</span>
       <div>
-        <div style='color:#fff;font-size:0.8rem;opacity:0.85;text-transform:uppercase;letter-spacing:0.05em'>{category} Alert</div>
-        <div style='color:#fff;font-size:1.1rem;font-weight:700'>{title}</div>
+        <div style='color:#fff;font-size:0.8rem;opacity:0.85;text-transform:uppercase;letter-spacing:0.05em'>{html_lib.escape(str(category))} Alert</div>
+        <div style='color:#fff;font-size:1.1rem;font-weight:700'>{html_lib.escape(str(title))}</div>
       </div>
     </div>
 
@@ -76,11 +77,11 @@ def _build_html(category, title, details, enrichment=None):
     <div style='padding:16px 24px;border-bottom:1px solid #30363d;display:flex;gap:24px;flex-wrap:wrap'>
       <div>
         <div style='color:#8b949e;font-size:0.75rem;text-transform:uppercase'>Severity</div>
-        <div style='color:{color};font-weight:700'>{severity}</div>
+        <div style='color:{color};font-weight:700'>{html_lib.escape(str(severity))}</div>
       </div>
       <div>
         <div style='color:#8b949e;font-size:0.75rem;text-transform:uppercase'>MITRE ATT&CK</div>
-        <div style='color:#58a6ff;font-family:monospace'>{mitre}</div>
+        <div style='color:#58a6ff;font-family:monospace'>{html_lib.escape(str(mitre))}</div>
       </div>
       <div>
         <div style='color:#8b949e;font-size:0.75rem;text-transform:uppercase'>Time</div>
@@ -92,7 +93,7 @@ def _build_html(category, title, details, enrichment=None):
     {"" if not reason else f"""
     <div style='padding:16px 24px;border-bottom:1px solid #30363d'>
       <div style='color:#8b949e;font-size:0.75rem;text-transform:uppercase;margin-bottom:8px'>Reason</div>
-      <div style='color:#c9d1d9;line-height:1.6'>{reason}</div>
+      <div style='color:#c9d1d9;line-height:1.6'>{html_lib.escape(str(reason))}</div>
     </div>
     """}
 

@@ -1,10 +1,14 @@
 """Copy this file to config.py and fill in your own values.
 
-config.py is gitignored. Never commit real tokens.
+config.py is gitignored. Never commit real tokens or passwords.
+Any value you delete from config.py falls back to defaults.py.
 """
 
-# Dashboard
+# Dashboard. Binds to localhost only by default because it has no
+# login. Only change DASHBOARD_HOST if you understand that anyone who
+# can reach the port can read every alert.
 DASHBOARD_ENABLED = True
+DASHBOARD_HOST = "127.0.0.1"
 DASHBOARD_PORT = 5000
 
 # Logging and export
@@ -30,17 +34,33 @@ FAILED_LOGIN_EVENT_ID = 4625
 FAILED_LOGIN_THRESHOLD = 5
 FAILED_LOGIN_WINDOW_SECONDS = 300
 
-# Folders watched for integrity changes
+# Folders watched for integrity changes, and file names to skip there
 WATCHED_FOLDERS = []
+EXCLUDED_FILES = set()
 
 # Suspicious process heuristics
 SUSPICIOUS_PROCESS_NAMES = ["mimikatz.exe", "psexec.exe", "nc.exe", "ncat.exe"]
 SUSPICIOUS_PARENTS = ["winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe"]
+# Shells and script hosts that should never be spawned by an Office app
+SUSPICIOUS_CHILD_PROCESSES = [
+    "powershell.exe", "cmd.exe", "wscript.exe", "cscript.exe",
+    "mshta.exe", "rundll32.exe", "regsvr32.exe", "certutil.exe",
+]
 SUSPICIOUS_CMDLINE_KEYWORDS = ["-enc", "-encodedcommand", "bypass", "hidden", "iex"]
 
-# Notifications, disabled by default
+# Notifications, disabled by default. Empty category set means all
+# categories are sent.
+NOTIFY_CATEGORIES = set()
 TELEGRAM_ENABLED = False
 TELEGRAM_BOT_TOKEN = ""
 TELEGRAM_CHAT_ID = ""
 DISCORD_ENABLED = False
 DISCORD_WEBHOOK_URL = ""
+
+# Email via Gmail SMTP. GMAIL_APP_PASSWORD must be a Google App
+# Password, not the account password.
+EMAIL_ENABLED = False
+EMAIL_CATEGORIES = set()
+GMAIL_ADDRESS = ""
+GMAIL_APP_PASSWORD = ""
+EMAIL_RECIPIENT = ""

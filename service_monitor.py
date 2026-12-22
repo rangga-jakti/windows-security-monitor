@@ -7,13 +7,15 @@ perubahan status service yang sudah ada (running <-> stopped).
 import time
 import psutil
 
-import config
+import settings as config
 from alerts import alert, info
 
 
 def get_service_snapshot():
-    """Return dict {service_name: status}"""
+    """Return dict {service_name: status}. Empty off Windows."""
     snapshot = {}
+    if not hasattr(psutil, "win_service_iter"):
+        return snapshot
     for svc in psutil.win_service_iter():
         try:
             info_ = svc.as_dict()
@@ -29,6 +31,9 @@ def get_service_snapshot():
 
 
 def run():
+    if not hasattr(psutil, "win_service_iter"):
+        info("[Service Monitor] Dilewati: Windows services hanya ada di Windows")
+        return
     info("[Service Monitor] Dimulai...")
     known_services = get_service_snapshot()
 

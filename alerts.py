@@ -6,7 +6,7 @@ Output: Console, Log, Dashboard, Telegram, Email, Export JSON/CSV
 import logging
 from datetime import datetime
 
-import config
+import settings as config
 from enricher import enrich, SEVERITY_LABEL
 
 
@@ -111,7 +111,8 @@ def alert(category: str, title: str, details: dict):
             if enrichment:
                 notif_details["Severity"] = enrichment["severity"]
                 notif_details["MITRE"] = enrichment["mitre"]
-                notif_details["Reason"] = enrichment["reason"][:120] + "..."
+                reason = enrichment["reason"]
+                notif_details["Reason"] = reason[:120] + "..." if len(reason) > 120 else reason
             _notify(category, title, notif_details)
         except Exception:
             pass

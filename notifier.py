@@ -4,7 +4,7 @@ Notifier - Kirim alert ke Telegram dan Discord
 import json
 import urllib.request
 from datetime import datetime
-import config
+import settings as config
 def _post(url, payload_dict):
     try:
         data = json.dumps(payload_dict).encode("utf-8")
@@ -27,14 +27,13 @@ def send_telegram(category, title, details):
     if not token or not chat_id:
         return
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-    lines = [f"*[ALERT] {category}*", f"*{title}*", ""]
+    lines = [f"[ALERT] {category}", title, ""]
     for k, v in details.items():
         lines.append(f"- {k}: {v}")
     lines.append(f"\n{timestamp}")
     payload = {
         "chat_id": chat_id,
         "text": "\n".join(lines),
-        "parse_mode": "Markdown",
     }
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     _post(url, payload)
@@ -51,7 +50,8 @@ def send_discord(category, title, details):
         "USB": 0x44FFFF, "Startup": 0xFF6666,
     }
     color = colors.get(category, 0x888888)
-    fields = [{"name": k, "value": str(v)[:200], "inline": True} for k, v in details.items()]
+    fields = [{"name": str(k)[:256], "value": (str(v) or "-")[:200], "inline": True}
+              for k, v in list(details.items())[:25]]
     payload = {
         "embeds": [{
             "title": f"[{category}] {title}",

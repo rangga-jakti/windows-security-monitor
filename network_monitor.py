@@ -5,7 +5,7 @@ Deteksi koneksi mencurigakan berdasarkan port dan proses yang konek.
 """
 import time
 import psutil
-import config
+import settings as config
 from alerts import alert, info
 SUSPICIOUS_PORTS = {
     4444,   # Metasploit default
@@ -40,10 +40,12 @@ def get_connection_snapshot():
                     conn.raddr.port,
                     conn.status,
                 ))
-    except (psutil.AccessDenied, Exception):
+    except Exception:
         pass
     return snapshot
 def get_process_name(pid):
+    if not pid:
+        return "unknown"
     try:
         return psutil.Process(pid).name().lower()
     except (psutil.NoSuchProcess, psutil.AccessDenied, ValueError):

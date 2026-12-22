@@ -1,7 +1,7 @@
-"""
+r"""
 Startup Monitor
 Memantau program yang mendaftarkan dirinya ke Windows startup
-melalui folder Startup (bukan registry — registry sudah dipantau
+melalui folder Startup (bukan registry - registry sudah dipantau
 oleh registry_monitor.py).
 
 Folder Startup yang dipantau:
@@ -12,7 +12,7 @@ Folder Startup yang dipantau:
 import os
 import time
 
-import config
+import settings as config
 from alerts import alert, info
 
 

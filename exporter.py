@@ -1,14 +1,16 @@
 """
 Exporter
 Simpan setiap alert ke:
-- JSON  : format per-line (NDJSON) — mudah di-ingest ke Elasticsearch/Splunk
-- CSV   : format spreadsheet — mudah dibuka di Excel atau diimport ke SIEM
+- JSON: format per-line (NDJSON), mudah di-ingest ke Elasticsearch/Splunk
+- CSV: format spreadsheet, mudah dibuka di Excel atau diimport ke SIEM
 
 Format JSON per baris (NDJSON):
 {"timestamp": "...", "category": "...", "title": "...", "details": {...}}
 
-Format CSV:
-timestamp,category,title,key1,key2,...
+Format CSV memakai kolom tetap supaya baris tidak bergeser ketika
+detail tiap alert berbeda-beda:
+timestamp,category,title,severity,mitre,details
+Kolom details berisi pasangan key=value yang dipisah "; ".
 """
 
 import csv
@@ -17,17 +19,26 @@ import os
 import threading
 from datetime import datetime
 
-import config
+import settings as config
 
 _lock = threading.Lock()
 
+CSV_FIELDNAMES = ["timestamp", "category", "title", "severity", "mitre", "details"]
 
-def _ensure_csv_header(filepath, fieldnames):
-    """Tulis header CSV kalau file belum ada atau kosong."""
-    if not os.path.exists(filepath) or os.path.getsize(filepath) == 0:
-        with open(filepath, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=fieldnames)
-            writer.writeheader()
+
+def _csv_row(timestamp, category, title, details):
+    details = dict(details)
+    severity = details.pop("severity", "")
+    mitre = details.pop("mitre", "")
+    evidence = "; ".join(f"{key}={value}" for key, value in details.items())
+    return {
+        "timestamp": timestamp,
+        "category": category,
+        "title": title,
+        "severity": severity,
+        "mitre": mitre,
+        "details": evidence,
+    }
 
 
 def export(category, title, details):
@@ -42,34 +53,25 @@ def export(category, title, details):
     }
 
     with _lock:
-        # ── JSON (NDJSON, satu record per baris) ──────────────────────────
         if config.EXPORT_JSON_ENABLED:
             try:
                 with open(config.EXPORT_JSON_FILE, "a", encoding="utf-8") as f:
-                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    # default=str so a Path or other odd value in the
+                    # evidence cannot lose the whole record.
+                    f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
             except Exception as e:
                 print(f"[Exporter] JSON error: {e}")
 
-        # ── CSV ───────────────────────────────────────────────────────────
         if config.EXPORT_CSV_ENABLED:
             try:
-                # flatten details jadi kolom CSV
-                flat = {
-                    "timestamp": timestamp,
-                    "category": category,
-                    "title": title,
-                }
-                flat.update({k: str(v) for k, v in details.items()})
-
-                file_exists = os.path.exists(config.EXPORT_CSV_FILE)
+                needs_header = (
+                    not os.path.exists(config.EXPORT_CSV_FILE)
+                    or os.path.getsize(config.EXPORT_CSV_FILE) == 0
+                )
                 with open(config.EXPORT_CSV_FILE, "a", newline="", encoding="utf-8") as f:
-                    writer = csv.DictWriter(
-                        f,
-                        fieldnames=flat.keys(),
-                        extrasaction="ignore",
-                    )
-                    if not file_exists or os.path.getsize(config.EXPORT_CSV_FILE) == 0:
+                    writer = csv.DictWriter(f, fieldnames=CSV_FIELDNAMES)
+                    if needs_header:
                         writer.writeheader()
-                    writer.writerow(flat)
+                    writer.writerow(_csv_row(timestamp, category, title, details))
             except Exception as e:
                 print(f"[Exporter] CSV error: {e}")

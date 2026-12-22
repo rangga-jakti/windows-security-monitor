@@ -10,16 +10,22 @@ Butuh pywin32 (sudah terinstall).
 """
 
 import time
-import winreg
 
-import config
+try:
+    import winreg
+    WINREG_AVAILABLE = True
+except ImportError:
+    winreg = None
+    WINREG_AVAILABLE = False
+
+import settings as config
 from alerts import alert, info
 
 
 # Registry key yang dipantau
 # Format: (hive, key_path, deskripsi)
-WATCHED_KEYS = [
-    # Startup programs — favorit malware buat persistence
+WATCHED_KEYS = [] if not WINREG_AVAILABLE else [
+    # Startup programs - favorit malware buat persistence
     (winreg.HKEY_LOCAL_MACHINE,
      r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run",
      "Startup (HKLM - semua user)"),
@@ -36,22 +42,22 @@ WATCHED_KEYS = [
      r"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce",
      "RunOnce (HKCU)"),
 
-    # UAC settings — malware sering matiin UAC
+    # UAC settings - malware sering matiin UAC
     (winreg.HKEY_LOCAL_MACHINE,
      r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System",
      "UAC & System Policies"),
 
-    # Windows Defender — malware sering disable ini
+    # Windows Defender - malware sering disable ini
     (winreg.HKEY_LOCAL_MACHINE,
      r"SOFTWARE\Policies\Microsoft\Windows Defender",
      "Windows Defender Policy"),
 
-    # Browser hijack — homepage & search engine
+    # Browser hijack - homepage & search engine
     (winreg.HKEY_CURRENT_USER,
      r"SOFTWARE\Microsoft\Internet Explorer\Main",
      "IE Settings (Browser Hijack)"),
 
-    # Winlogon — bisa dimanipulasi buat auto-run saat login
+    # Winlogon - bisa dimanipulasi buat auto-run saat login
     (winreg.HKEY_LOCAL_MACHINE,
      r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon",
      "Winlogon"),
@@ -86,6 +92,9 @@ def snapshot_all():
 
 
 def run():
+    if not WINREG_AVAILABLE:
+        info("[Registry Monitor] Dilewati: winreg hanya ada di Windows")
+        return
     info("[Registry Monitor] Dimulai...")
     info(f"[Registry Monitor] Memantau {len(WATCHED_KEYS)} registry key lokasi...")
     known = snapshot_all()

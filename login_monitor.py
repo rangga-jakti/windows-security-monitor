@@ -11,11 +11,16 @@ import time
 from collections import deque, defaultdict
 from datetime import datetime
 
-import win32evtlog
-import win32evtlogutil
-import win32con
+try:
+    import win32evtlog
+    import win32evtlogutil  # noqa: F401  (registers message files)
+    import win32con  # noqa: F401
+    PYWIN32_AVAILABLE = True
+except ImportError:
+    win32evtlog = None
+    PYWIN32_AVAILABLE = False
 
-import config
+import settings as config
 from alerts import alert, info
 
 SERVER = "localhost"
@@ -42,12 +47,11 @@ def read_new_events(last_record_number):
                     stop = True
                     break
 
+                if event.RecordNumber > latest_record:
+                    latest_record = event.RecordNumber
+
                 if event.EventID & 0xFFFF == config.FAILED_LOGIN_EVENT_ID:
                     events_found.append(event)
-
-                if latest_record == last_record_number or event.RecordNumber > latest_record:
-                    if last_record_number == 0:
-                        latest_record = event.RecordNumber
 
             if stop:
                 break
@@ -71,6 +75,9 @@ def parse_failed_login(event):
 
 
 def run():
+    if not PYWIN32_AVAILABLE:
+        info("[Login Monitor] Dilewati: pywin32 hanya ada di Windows")
+        return
     info("[Login Monitor] Dimulai... (butuh akses admin untuk baca Security log)")
 
     # simpan timestamp percobaan gagal per (username, source_ip) buat deteksi brute force
@@ -125,8 +132,8 @@ def run():
                         },
                     )
 
-            if new_events:
-                last_record_number = max(e.RecordNumber for e in new_events)
+            if latest > last_record_number:
+                last_record_number = latest
 
             time.sleep(config.LOGIN_CHECK_INTERVAL_SECONDS)
 

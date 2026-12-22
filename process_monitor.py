@@ -7,7 +7,7 @@ berdasarkan nama proses, parent process, dan command line.
 import time
 import psutil
 
-import config
+import settings as config
 from alerts import alert, info
 
 
@@ -44,7 +44,10 @@ def is_suspicious(proc_info, snapshot):
     if name in config.SUSPICIOUS_PROCESS_NAMES:
         reasons.append(f"Proses '{name}' termasuk kategori dipantau")
 
-    if parent_name in config.SUSPICIOUS_PARENTS and name in config.SUSPICIOUS_PROCESS_NAMES:
+    watched_children = set(config.SUSPICIOUS_PROCESS_NAMES) | set(
+        getattr(config, "SUSPICIOUS_CHILD_PROCESSES", [])
+    )
+    if parent_name in config.SUSPICIOUS_PARENTS and name in watched_children:
         reasons.append(f"Dijalankan oleh parent mencurigakan ({parent_name})")
 
     for keyword in config.SUSPICIOUS_CMDLINE_KEYWORDS:
